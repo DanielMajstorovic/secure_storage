@@ -1,0 +1,276 @@
+<div class="toolbar">
+  <h2 class="page-title">Shared Links</h2>
+  <button
+    class="view-toggle"
+    (click)="gridView = !gridView"
+    [title]="gridView ? 'Switch to list view' : 'Switch to grid view'"
+  >
+    @if (gridView) {
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <line x1="3" y1="6" x2="3.01" y2="6" />
+        <line x1="3" y1="12" x2="3.01" y2="12" />
+        <line x1="3" y1="18" x2="3.01" y2="18" />
+      </svg>
+    } @else {
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg>
+    }
+  </button>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div></div>
+} @else if (shares.length === 0) {
+  <div class="empty">
+    <svg
+      class="empty-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+    >
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+    </svg>
+    <p class="empty-title">No shared links</p>
+    <p class="empty-sub">Files you share will appear here.</p>
+  </div>
+} @else {
+  <div class="shares-container" [class.grid-view]="gridView">
+    @for (share of shares; track share.id) {
+      <div
+        class="share-card"
+        [class.revoked]="!share.active"
+        [class.expired]="isExpired(share)"
+      >
+        <div class="share-card-top">
+          <div class="share-info">
+            <div class="share-files-label">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                class="share-icon"
+              >
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <span class="share-file-names">{{
+                getShareDisplayName(share)
+              }}</span>
+            </div>
+            <div class="share-meta-row">
+              @if (share.passwordProtected) {
+                <span class="meta-badge locked">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0110 0v4" />
+                  </svg>
+                  Password
+                </span>
+              }
+              <span class="meta-badge">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                {{ share.viewCount }}
+                {{ share.viewCount === 1 ? "view" : "views" }}
+              </span>
+              @if (!share.active) {
+                <span class="status-badge revoked">Revoked</span>
+              } @else if (isExpired(share)) {
+                <span class="status-badge expired">Expired</span>
+              } @else {
+                <span class="status-badge active">Active</span>
+              }
+            </div>
+          </div>
+          <div class="share-actions">
+            @if (share.active && !isExpired(share)) {
+              <button
+                class="share-action-btn"
+                title="Copy link"
+                (click)="copyLink(share)"
+              >
+                @if (copiedId === share.id) {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                } @else {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path
+                      d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"
+                    />
+                  </svg>
+                }
+              </button>
+              <button
+                class="share-action-btn danger"
+                title="Revoke"
+                (click)="confirmRevoke(share)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+              </button>
+            }
+            <button
+              class="share-action-btn danger"
+              title="Delete permanently"
+              (click)="confirmDelete(share)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path
+                  d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"
+                />
+                <line x1="10" y1="11" x2="10" y2="17" />
+                <line x1="14" y1="11" x2="14" y2="17" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="share-card-bottom">
+          <span class="share-date"
+            >Created {{ formatDate(share.createdAt) }}</span
+          >
+          @if (share.expiresAt) {
+            <span class="share-expiry"
+              >{{ isExpired(share) ? "Expired" : "Expires" }}
+              {{ formatExpiry(share.expiresAt) }}</span
+            >
+          } @else {
+            <span class="share-expiry">Never expires</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (revokeTarget) {
+  <div class="dialog-backdrop" (click)="revokeTarget = null"></div>
+  <div class="dialog">
+    <div class="dialog-header">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        class="dialog-header-icon warn-color"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="15" y1="9" x2="9" y2="15" />
+        <line x1="9" y1="9" x2="15" y2="15" />
+      </svg>
+      <h3 class="dialog-title">Revoke Share Link</h3>
+    </div>
+    <p class="dialog-body">
+      This will permanently disable this share link. Anyone who has the link
+      will no longer be able to access the shared files.
+    </p>
+    <div class="dialog-actions">
+      <button class="dialog-btn" (click)="revokeTarget = null">Cancel</button>
+      <button class="dialog-btn danger" (click)="revokeShare()">Revoke</button>
+    </div>
+  </div>
+}
+
+@if (deleteTarget) {
+  <div class="dialog-backdrop" (click)="deleteTarget = null"></div>
+  <div class="dialog">
+    <div class="dialog-header">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        class="dialog-header-icon warn-color"
+      >
+        <polyline points="3 6 5 6 21 6" />
+        <path
+          d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"
+        />
+      </svg>
+      <h3 class="dialog-title">Delete Permanently</h3>
+    </div>
+    <p class="dialog-body">
+      This will permanently delete this share link and all associated data. This
+      action cannot be undone.
+    </p>
+    <div class="dialog-actions">
+      <button class="dialog-btn" (click)="deleteTarget = null">Cancel</button>
+      <button class="dialog-btn danger" (click)="deleteShare()">Delete</button>
+    </div>
+  </div>
+}

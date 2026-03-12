@@ -1,0 +1,202 @@
+<div class="auth-page">
+  <app-world-map-background />
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo">
+        <img
+          src="assets/shield.png"
+          alt="SecureStorage logo"
+          width="72"
+          height="72"
+        />
+      </div>
+      @if (step === 1) {
+        <h1>Account recovery</h1>
+        <p class="subtitle">Enter your email to begin the recovery process</p>
+      } @else if (step === 2) {
+        <h1>Verify your identity</h1>
+        <p class="subtitle">
+          We sent a code to <strong>{{ email }}</strong>
+        </p>
+      } @else {
+        <h1>Set new password</h1>
+        <p class="subtitle">
+          Enter your recovery key and choose a new password
+        </p>
+      }
+    </div>
+
+    @if (error) {
+      <div class="error-banner">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path
+            d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 3.75a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM8 12a1 1 0 100-2 1 1 0 000 2z"
+          />
+        </svg>
+        {{ error }}
+      </div>
+    }
+
+    @if (success) {
+      <div class="success-banner">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path
+            d="M8 1a7 7 0 100 14A7 7 0 008 1zm3.22 5.28a.75.75 0 10-1.06-1.06L7 8.38 5.84 7.22a.75.75 0 00-1.06 1.06l1.75 1.75a.75.75 0 001.06 0l3.63-3.75z"
+          />
+        </svg>
+        Password reset successful! Redirecting to login...
+      </div>
+    }
+
+    @if (step === 1) {
+      <form (ngSubmit)="requestRecovery()">
+        <div class="input-group">
+          <label for="email">Email address</label>
+          <div class="input-wrapper">
+            <svg
+              class="input-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            <input
+              id="email"
+              type="email"
+              [(ngModel)]="email"
+              name="email"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner"></span> Sending code...
+          } @else {
+            Send recovery code
+          }
+        </button>
+      </form>
+    } @else if (step === 2) {
+      <div class="code-inputs">
+        @for (d of codeDigits; track $index) {
+          <input
+            #codeInput
+            type="text"
+            inputmode="numeric"
+            maxlength="1"
+            class="code-digit"
+            [value]="codeDigits[$index]"
+            (input)="onDigitInput($index, $event)"
+            (keydown)="onDigitKeydown($index, $event)"
+            (paste)="onCodePaste($event)"
+            [disabled]="verifyingCode"
+          />
+        }
+      </div>
+
+      <button
+        class="btn-primary"
+        (click)="verifyRecoveryCode()"
+        [disabled]="verifyingCode || getCode().length < 6"
+      >
+        @if (verifyingCode) {
+          <span class="spinner"></span> Verifying...
+        } @else {
+          Continue
+        }
+      </button>
+    } @else {
+      <div class="input-group">
+        <label for="recoveryKey">Recovery key</label>
+        <textarea
+          id="recoveryKey"
+          [(ngModel)]="recoveryKey"
+          name="recoveryKey"
+          rows="3"
+          placeholder="Paste your recovery key here"
+          class="recovery-input"
+        ></textarea>
+      </div>
+
+      <div class="input-group">
+        <label for="newPassword">New password</label>
+        <div class="input-wrapper">
+          <svg
+            class="input-icon"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0110 0v4" />
+          </svg>
+          <input
+            id="newPassword"
+            type="password"
+            [(ngModel)]="newPassword"
+            name="newPassword"
+            placeholder="Min. 8 characters"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="confirmPassword">Confirm new password</label>
+        <div class="input-wrapper">
+          <svg
+            class="input-icon"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <input
+            id="confirmPassword"
+            type="password"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            placeholder="Re-enter new password"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+      </div>
+
+      <button
+        class="btn-primary"
+        (click)="resetPassword()"
+        [disabled]="resetting"
+      >
+        @if (resetting) {
+          <span class="spinner"></span> Resetting...
+        } @else {
+          Reset password
+        }
+      </button>
+    }
+
+    <div class="auth-footer">
+      <a routerLink="/login">Back to sign in</a>
+    </div>
+  </div>
+</div>

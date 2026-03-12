@@ -1,0 +1,340 @@
+<div class="page-header">
+  <h2 class="page-title">Trash</h2>
+  @if (files.length > 0) {
+    <button
+      class="tool-btn"
+      (click)="gridView = !gridView"
+      [title]="gridView ? 'List view' : 'Grid view'"
+    >
+      @if (gridView) {
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+      } @else {
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      }
+    </button>
+  }
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div></div>
+} @else if (files.length === 0) {
+  <div class="empty">
+    <svg
+      class="empty-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+    >
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+      <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+    </svg>
+    <p class="empty-title">Trash is empty</p>
+    <p class="empty-sub">Deleted files will appear here.</p>
+  </div>
+} @else {
+  @if (selectedIds.size > 0) {
+    <div class="selection-bar">
+      <div class="sel-left">
+        <span class="sel-count">{{ selectedIds.size }} selected</span>
+        <button class="sel-link" (click)="selectAll()">Select all</button>
+        <button class="sel-link" (click)="clearSelection()">Clear</button>
+      </div>
+      <div class="sel-right">
+        <button class="sel-action restore" (click)="restoreSelected()">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
+          </svg>
+          Restore
+        </button>
+        <button class="sel-action danger" (click)="deleteSelected()">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+          </svg>
+          Delete Forever
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (showDeleteConfirm) {
+    <div class="dialog-backdrop" (click)="cancelDelete()"></div>
+    <div class="dialog">
+      <div class="dialog-header">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          class="dialog-header-icon danger-color"
+        >
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+          />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <h3 class="dialog-title">Permanently Delete</h3>
+      </div>
+      <p class="dialog-body">
+        {{
+          pendingDeleteIds.length === 1
+            ? "This item"
+            : "These " + pendingDeleteIds.length + " items"
+        }}
+        will be <strong>permanently deleted</strong>. This action cannot be
+        undone.
+      </p>
+      <div class="dialog-actions">
+        <button class="dialog-btn" (click)="cancelDelete()">Cancel</button>
+        <button class="dialog-btn danger" (click)="confirmDelete()">
+          Delete Forever
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (!gridView) {
+    <div class="file-list">
+      <div class="file-list-header">
+        <div class="fh-check">
+          <input
+            type="checkbox"
+            [checked]="allSelected"
+            (change)="toggleSelectAll()"
+            class="cb"
+          />
+        </div>
+        <div class="fh-name">Name</div>
+        <div class="fh-size">Size</div>
+        <div class="fh-date">Deleted</div>
+        <div class="fh-actions"></div>
+      </div>
+      @for (file of files; track file.id) {
+        <div class="file-row" [class.selected]="selectedIds.has(file.id)">
+          <div class="fr-check" (click)="$event.stopPropagation()">
+            <input
+              type="checkbox"
+              [checked]="selectedIds.has(file.id)"
+              (change)="toggleSelect(file.id)"
+              class="cb"
+            />
+          </div>
+          <div class="fr-name">
+            <img class="file-icon" [src]="getIconPath(file)" alt="" />
+            <span class="file-name-text">{{
+              file.decryptedName || "..."
+            }}</span>
+          </div>
+          <div class="fr-size">
+            {{ file.folder ? "--" : formatSize(file.fileSize) }}
+          </div>
+          <div class="fr-date">{{ formatDate(file.createdAt) }}</div>
+          <div class="fr-actions">
+            <button
+              class="row-btn restore"
+              title="Restore"
+              (click)="restoreFile(file)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
+              </svg>
+            </button>
+            <button
+              class="row-btn danger"
+              title="Delete permanently"
+              (click)="permanentDeleteFile(file)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="file-grid">
+      @for (file of files; track file.id) {
+        <div
+          class="grid-card"
+          [class.selected]="selectedIds.has(file.id)"
+          [class.folder-card]="file.folder"
+        >
+          <div class="grid-cb" (click)="$event.stopPropagation()">
+            <input
+              type="checkbox"
+              [checked]="selectedIds.has(file.id)"
+              (change)="toggleSelect(file.id)"
+              class="cb"
+            />
+          </div>
+          @if (file.folder) {
+            <div class="folder-card-inner">
+              <img
+                class="folder-big-icon"
+                src="assets/file-icons/folder.svg"
+                alt=""
+              />
+              <div class="folder-card-text">
+                <div class="grid-name">{{ file.decryptedName || "..." }}</div>
+                <div class="grid-meta">Folder</div>
+              </div>
+            </div>
+          } @else {
+            <div class="grid-preview">
+              <img
+                class="grid-type-icon-img"
+                [src]="getIconPath(file)"
+                alt=""
+              />
+            </div>
+            <div class="grid-info">
+              <div class="grid-name" [title]="file.decryptedName || ''">
+                {{ file.decryptedName || "..." }}
+              </div>
+              <div class="grid-meta">{{ formatSize(file.fileSize) }}</div>
+            </div>
+          }
+          <div class="grid-card-actions">
+            <button
+              class="row-btn restore"
+              title="Restore"
+              (click)="restoreFile(file); $event.stopPropagation()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
+              </svg>
+            </button>
+            <button
+              class="row-btn danger"
+              title="Delete permanently"
+              (click)="permanentDeleteFile(file); $event.stopPropagation()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (totalPages > 1) {
+    <div class="pagination">
+      <button
+        class="page-btn"
+        [disabled]="currentPage === 0"
+        (click)="goToPage(currentPage - 1)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        Previous
+      </button>
+      <span class="page-info">{{ currentPage + 1 }} / {{ totalPages }}</span>
+      <button
+        class="page-btn"
+        [disabled]="currentPage >= totalPages - 1"
+        (click)="goToPage(currentPage + 1)"
+      >
+        Next
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+  }
+}

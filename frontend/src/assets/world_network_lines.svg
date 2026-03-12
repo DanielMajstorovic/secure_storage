@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1365">
+<g fill="none" stroke="white" stroke-width="1.8" opacity="0.8">
+
+  <!-- ═══════════════════════════════════════════════════
+       INTERCONTINENTAL — dugi lukovi između kontinenata
+       ═══════════════════════════════════════════════════ -->
+
+  <!-- Sjeverna Amerika → Evropa (sjever) -->
+  <path d="M 450,437 Q 680,180 1065,409"/>
+  <!-- Sjeverna Amerika → Evropa (drugi luk) -->
+  <path d="M 390,490 Q 680,260 1020,430"/>
+  <!-- Sjeverna Amerika → Afrika centralna -->
+  <path d="M 450,437 Q 760,580 1065,751"/>
+  <!-- Sjeverna Amerika → Južna Amerika -->
+  <path d="M 450,437 Q 460,660 614,887"/>
+  <!-- Sjeverna Amerika zapad → Azija (transpacifik visoki luk) -->
+  <path d="M 270,430 Q 900,80 1475,519"/>
+  <!-- Sjeverna Amerika zapad → Kina (transpacifik drugi luk) -->
+  <path d="M 310,380 Q 980,140 1660,390"/>
+
+  <!-- Evropa → Južna Azija -->
+  <path d="M 1065,409 Q 1242,470 1475,519"/>
+  <!-- Evropa → Afrika centralna -->
+  <path d="M 1065,409 Q 979,580 1065,751"/>
+  <!-- Evropa → Afrika zapadna -->
+  <path d="M 1020,430 Q 960,580 940,680"/>
+  <!-- Evropa → Bliski istok -->
+  <path d="M 1065,409 Q 1300,360 1480,400"/>
+  <!-- Evropa → Daleki istok (Kina) -->
+  <path d="M 1065,409 Q 1380,200 1720,310"/>
+
+  <!-- Rusija zapad → istok (Transsibirski luk) -->
+  <path d="M 1150,300 Q 1400,220 1720,310"/>
+  <!-- Rusija → Kina -->
+  <path d="M 1480,320 Q 1570,350 1660,390"/>
+  <!-- Skandinavija → Rusija zapad -->
+  <path d="M 1040,260 Q 1090,280 1150,300"/>
+
+  <!-- Južna Azija → Jugoistočna Azija -->
+  <path d="M 1475,519 Q 1560,530 1650,560"/>
+  <!-- Južna Azija → Australija -->
+  <path d="M 1475,519 Q 1560,720 1690,950"/>
+  <!-- Južna Azija → Afrika istok -->
+  <path d="M 1475,519 Q 1280,660 1140,780"/>
+
+  <!-- Kina → Japan -->
+  <path d="M 1660,390 Q 1730,380 1790,400"/>
+  <!-- Kina → Jugoistočna Azija -->
+  <path d="M 1660,390 Q 1680,480 1650,560"/>
+  <!-- Kina → Australija -->
+  <path d="M 1660,390 Q 1740,660 1800,860"/>
+
+  <!-- Jugoistočna Azija → Australija -->
+  <path d="M 1650,560 Q 1700,740 1690,950"/>
+
+  <!-- Afrika → Južna Amerika (transatlantik) -->
+  <path d="M 1065,751 Q 860,820 614,887"/>
+  <!-- Afrika zapad → Južna Amerika -->
+  <path d="M 940,680 Q 760,760 614,887"/>
+  <!-- Afrika istok → Južna Azija -->
+  <path d="M 1140,780 Q 1300,700 1475,519"/>
+
+  <!-- Južna Amerika → Evropa (transatlantik) -->
+  <path d="M 614,887 Q 860,700 1065,409"/>
+
+  <!-- ═══════════════════════════════════════════════════
+       SREDNJE DUGE — unutar kontinenata
+       ═══════════════════════════════════════════════════ -->
+
+  <!-- Sjeverna Amerika: zapad → centralni -->
+  <path d="M 270,430 Q 360,410 450,437"/>
+  <!-- Sjeverna Amerika: sjever → jug (Canada → Meksiko) -->
+  <path d="M 360,330 Q 390,440 390,490"/>
+  <!-- Sjeverna Amerika: centralni → Florida/Karibi -->
+  <path d="M 450,437 Q 420,510 390,570"/>
+  <!-- Sjeverna Amerika: Canada zapad → istok -->
+  <path d="M 310,350 Q 400,330 480,350"/>
+  <!-- SAD: west coast → centralni -->
+  <path d="M 240,450 Q 340,445 450,437"/>
+
+  <!-- Evropa: UK → Skandinavija -->
+  <path d="M 1000,330 Q 1020,270 1040,260"/>
+  <!-- Evropa: UK → Mediteran/Italija -->
+  <path d="M 1000,330 Q 1040,390 1080,420"/>
+  <!-- Evropa: centralna → Balkani/Turska -->
+  <path d="M 1080,390 Q 1140,410 1200,420"/>
+  <!-- Evropa: Iberija → Mediteran -->
+  <path d="M 970,430 Q 1020,440 1080,420"/>
+
+  <!-- Afrika: sjever → zapad -->
+  <path d="M 1020,500 Q 980,590 940,680"/>
+  <!-- Afrika: sjever → istok (uz Nil) -->
+  <path d="M 1020,500 Q 1080,640 1140,780"/>
+  <!-- Afrika: zapad → centralna -->
+  <path d="M 940,680 Q 1000,730 1065,751"/>
+  <!-- Afrika: centralna → istok -->
+  <path d="M 1065,751 Q 1100,760 1140,780"/>
+  <!-- Afrika: centralna → jug -->
+  <path d="M 1065,751 Q 1070,870 1080,1000"/>
+
+  <!-- Azija: Bliski istok → Indija -->
+  <path d="M 1300,520 Q 1390,520 1475,519"/>
+  <!-- Azija: centralna → Kina -->
+  <path d="M 1380,430 Q 1500,410 1660,390"/>
+  <!-- Azija: centralna → Rusija -->
+  <path d="M 1380,430 Q 1430,375 1480,320"/>
+
+  <!-- Australija: zapad → istok (Perth → Brisbane) -->
+  <path d="M 1690,950 Q 1790,920 1900,920"/>
+  <!-- Australija: sjever → istok (Darwin → Brisbane) -->
+  <path d="M 1800,860 Q 1850,890 1900,920"/>
+  <!-- Australija: zapad → sjever (Perth → Darwin) -->
+  <path d="M 1690,950 Q 1720,890 1800,860"/>
+
+  <!-- Južna Amerika: sjever → centralna (Bogota → Lima) -->
+  <path d="M 490,790 Q 490,840 480,890"/>
+  <!-- Južna Amerika: centralna → jug (Lima → Buenos Aires) -->
+  <path d="M 480,890 Q 500,960 520,1020"/>
+  <!-- Južna Amerika: zapad → istok (Lima → Sao Paulo) -->
+  <path d="M 480,890 Q 560,900 614,887"/>
+  <!-- Južna Amerika: istok → centralna (Sao Paulo → La Paz) -->
+  <path d="M 614,887 Q 580,940 540,960"/>
+
+  <!-- Južna Amerika ↔ Australija (luk 1, kroz Pacifik jug) -->
+  <path d="M 520,1020 Q 1100,1150 1690,950"/>
+  <!-- Južna Amerika ↔ Australija (luk 2, viši luk kroz Pacifik) -->
+  <path d="M 614,887 Q 1150,980 1900,920"/>
+
+</g>
+
+<!-- Bijeli kružići na svim čvorovima — samo na kopnu -->
+<g fill="white" stroke="none" opacity="0.95">
+
+  <!-- Sjeverna Amerika -->
+  <circle cx="450" cy="437" r="5"/>
+  <circle cx="390" cy="490" r="4"/>
+  <circle cx="270" cy="430" r="4"/>
+  <circle cx="310" cy="380" r="3.5"/>
+  <circle cx="360" cy="330" r="3.5"/>
+  <circle cx="480" cy="350" r="3.5"/>
+  <circle cx="310" cy="350" r="3"/>
+  <circle cx="240" cy="450" r="3"/>
+  <circle cx="390" cy="570" r="3.5"/>
+
+  <!-- Evropa / UK -->
+  <circle cx="1065" cy="409" r="5.5"/>
+  <circle cx="1020" cy="430" r="4"/>
+  <circle cx="1000" cy="330" r="4"/>
+  <circle cx="1040" cy="260" r="4"/>
+  <circle cx="1080" cy="390" r="3.5"/>
+  <circle cx="1080" cy="420" r="3.5"/>
+  <circle cx="970" cy="430" r="3.5"/>
+  <circle cx="1200" cy="420" r="3.5"/>
+
+  <!-- Rusija / Centralna Azija -->
+  <circle cx="1150" cy="300" r="4.5"/>
+  <circle cx="1480" cy="320" r="4"/>
+  <circle cx="1720" cy="310" r="4"/>
+  <circle cx="1380" cy="430" r="3.5"/>
+  <circle cx="1430" cy="375" r="3"/>
+  <circle cx="1500" cy="410" r="3"/>
+
+  <!-- Afrika -->
+  <circle cx="1065" cy="751" r="5.5"/>
+  <circle cx="940" cy="680" r="4.5"/>
+  <circle cx="1020" cy="500" r="4"/>
+  <circle cx="1140" cy="780" r="4.5"/>
+  <circle cx="1080" cy="1000" r="4"/>
+
+  <!-- Bliski istok / Južna Azija -->
+  <circle cx="1475" cy="519" r="5.5"/>
+  <circle cx="1300" cy="520" r="4"/>
+  <circle cx="1480" cy="400" r="3.5"/>
+
+  <!-- Istočna / Jugoistočna Azija -->
+  <circle cx="1660" cy="390" r="5"/>
+  <circle cx="1650" cy="560" r="4"/>
+  <circle cx="1790" cy="400" r="4"/>
+
+  <!-- Australija -->
+  <circle cx="1690" cy="950" r="5"/>
+  <circle cx="1800" cy="860" r="4.5"/>
+  <circle cx="1900" cy="920" r="4.5"/>
+
+  <!-- Južna Amerika -->
+  <circle cx="614" cy="887" r="5"/>
+  <circle cx="490" cy="790" r="4"/>
+  <circle cx="480" cy="890" r="4.5"/>
+  <circle cx="520" cy="1020" r="4"/>
+  <circle cx="540" cy="960" r="3.5"/>
+
+</g>
+</svg>
