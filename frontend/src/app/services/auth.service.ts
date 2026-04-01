@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { CryptoService } from './crypto.service';
-import { KeyStoreService } from './keystore.service';
+import { KeyStoreService, StoredAuthData } from './keystore.service';
 
 interface PreloginResponse {
   salt: string;
@@ -105,6 +105,13 @@ export class AuthService {
       }),
     );
 
+    await this.keyStore.storeAuthData({
+      email,
+      encryptedMasterKey: loginResponse.encryptedMasterKey,
+      iv: loginResponse.iv,
+      salt: loginResponse.salt,
+    });
+
     const ciphertext = this.cryptoService.base64ToUint8Array(
       loginResponse.encryptedMasterKey,
     );
@@ -178,23 +185,15 @@ export class AuthService {
     oldPassword: string,
     newPassword: string,
   ): Promise<void> {
-    const email = this.currentEmail!;
-
-    const prelogin = await firstValueFrom(
-      this.http.post<PreloginResponse>(`${this.apiUrl}/prelogin`, { email }),
-    );
-    const oldSalt = this.cryptoService.base64ToUint8Array(prelogin.salt);
-
-    const { dek: oldDek, dakBytes: oldDakBytes } =
-      await this.cryptoService.deriveKeys(oldPassword, oldSalt);
-    const mkRaw = await this.keyStore.exportMasterKeyRaw();
-    if (!mkRaw) throw new Error('Master key not available');
+    const authData = await this.requireAuthData();
+    const { masterKeyBytes, dakBytes: oldDakBytes } =
+      await this.decryptMasterKeyForPassword(oldPassword, authData);
 
     const newSalt = this.cryptoService.generateSalt();
     const { dek: newDek, dakBytes: newDakBytes } =
       await this.cryptoService.deriveKeys(newPassword, newSalt);
-    const { ciphertext: newCiphertext, iv: newIv } =
-      await this.cryptoService.encryptMasterKey(mkRaw, newDek);
+    const { ciphertext: newCiphertext, iv: newIv } = await this.cryptoService
+      .encryptMasterKey(masterKeyBytes, newDek);
     const newHak = await this.cryptoService.hashDAK(newDakBytes);
 
     await firstValueFrom(
@@ -207,6 +206,16 @@ export class AuthService {
         hak: this.cryptoService.arrayBufferToBase64(newHak),
       }),
     );
+
+    await this.keyStore.storeAuthData({
+      email: authData.email,
+      encryptedMasterKey:
+        this.cryptoService.arrayBufferToBase64(newCiphertext),
+      iv: this.cryptoService.arrayBufferToBase64(newIv),
+      salt: this.cryptoService.arrayBufferToBase64(newSalt),
+    });
+
+    this.masterKey = await this.keyStore.storeMasterKey(masterKeyBytes);
   }
 
   async requestRecovery(email: string): Promise<RecoveryDataResponse> {
@@ -295,5 +304,45 @@ export class AuthService {
 
   formatRecoveryKey(hex: string): string {
     return hex.match(/.{1,4}/g)?.join('-') ?? hex;
+  }
+
+  async decryptStoredMasterKey(password: string): Promise<Uint8Array> {
+    const authData = await this.requireAuthData();
+    const { masterKeyBytes } = await this.decryptMasterKeyForPassword(
+      password,
+      authData,
+    );
+    return masterKeyBytes;
+  }
+
+  private async requireAuthData(): Promise<StoredAuthData> {
+    const authData = await this.keyStore.getAuthData();
+    if (!authData) {
+      throw new Error('Encrypted master key metadata not available');
+    }
+    return authData;
+  }
+
+  private async decryptMasterKeyForPassword(
+    password: string,
+    authData: StoredAuthData,
+  ): Promise<{ masterKeyBytes: Uint8Array; dakBytes: Uint8Array }> {
+    const salt = this.cryptoService.base64ToUint8Array(authData.salt);
+    const { dek, dakBytes } = await this.cryptoService.deriveKeys(
+      password,
+      salt,
+    );
+
+    const ciphertext = this.cryptoService.base64ToUint8Array(
+      authData.encryptedMasterKey,
+    );
+    const iv = this.cryptoService.base64ToUint8Array(authData.iv);
+    const masterKeyBytes = await this.cryptoService.decryptMasterKey(
+      ciphertext,
+      iv,
+      dek,
+    );
+
+    return { masterKeyBytes, dakBytes };
   }
 }

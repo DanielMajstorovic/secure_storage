@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 import { CryptoService } from '../../../services/crypto.service';
-import { KeyStoreService } from '../../../services/keystore.service';
 
 @Component({
   selector: 'app-settings',
@@ -26,11 +25,13 @@ export class SettingsComponent implements OnInit {
   generatingRk = false;
   rkError = '';
   copied = false;
+  recoveryPassword = '';
+  recoveryPasswordError = '';
+  showRecoveryPasswordModal = false;
 
   constructor(
     private authService: AuthService,
-    private cryptoService: CryptoService,
-    private keyStore: KeyStoreService
+    private cryptoService: CryptoService
   ) {}
 
   async ngOnInit() {
@@ -72,11 +73,32 @@ export class SettingsComponent implements OnInit {
   }
 
   async generateRecoveryKey() {
+    this.recoveryPassword = '';
+    this.recoveryPasswordError = '';
+    this.showRecoveryPasswordModal = true;
+  }
+
+  closeRecoveryPasswordModal() {
+    if (this.generatingRk) return;
+    this.showRecoveryPasswordModal = false;
+    this.recoveryPassword = '';
+    this.recoveryPasswordError = '';
+  }
+
+  async confirmRecoveryKeyGeneration() {
     this.rkError = '';
+    this.recoveryPasswordError = '';
+
+    if (!this.recoveryPassword) {
+      this.recoveryPasswordError = 'Current password is required.';
+      return;
+    }
+
     this.generatingRk = true;
     try {
-      const mkRaw = await this.keyStore.exportMasterKeyRaw();
-      if (!mkRaw) throw new Error('Master key not available');
+      const mkRaw = await this.authService.decryptStoredMasterKey(
+        this.recoveryPassword,
+      );
 
       const recoveryKeyBytes = crypto.getRandomValues(new Uint8Array(32));
       this.recoveryKeyHex = this.authService.uint8ArrayToHex(recoveryKeyBytes);
@@ -97,8 +119,10 @@ export class SettingsComponent implements OnInit {
 
       this.hasRecoveryKey = true;
       this.showRecoveryKey = true;
+      this.showRecoveryPasswordModal = false;
+      this.recoveryPassword = '';
     } catch {
-      this.rkError = 'Failed to generate recovery key.';
+      this.recoveryPasswordError = 'Current password is incorrect.';
     } finally {
       this.generatingRk = false;
     }

@@ -199,8 +199,7 @@ export class RegisterComponent {
 
   private async generateAndSetRecoveryKey() {
     await this.authService.login(this.email, this.password);
-    const mkRaw = await this.authService['keyStore'].exportMasterKeyRaw();
-    if (!mkRaw) throw new Error('Master key not available');
+    const mkRaw = await this.authService.decryptStoredMasterKey(this.password);
 
     const recoveryKeyBytes = crypto.getRandomValues(new Uint8Array(32));
     this.recoveryKeyHex = this.authService.uint8ArrayToHex(recoveryKeyBytes);

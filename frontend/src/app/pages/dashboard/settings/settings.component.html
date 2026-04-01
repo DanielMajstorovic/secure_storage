@@ -110,11 +110,7 @@
         Done
       </button>
     } @else {
-      <button
-        class="btn-primary"
-        (click)="generateRecoveryKey()"
-        [disabled]="generatingRk"
-      >
+      <button class="btn-primary" (click)="generateRecoveryKey()">
         @if (generatingRk) {
           <span class="spinner"></span> Generating...
         } @else {
@@ -125,4 +121,52 @@
       </button>
     }
   </section>
+
+  @if (showRecoveryPasswordModal) {
+    <div class="modal-backdrop" (click)="closeRecoveryPasswordModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="modal-title">Confirm current password</h3>
+        <p class="modal-desc">
+          Enter your current password to decrypt the master key and generate a
+          new recovery key.
+        </p>
+
+        @if (recoveryPasswordError) {
+          <div class="error-banner modal-error">{{ recoveryPasswordError }}</div>
+        }
+
+        <div class="form-row modal-field">
+          <label>Current password</label>
+          <input
+            type="password"
+            [(ngModel)]="recoveryPassword"
+            placeholder="Enter current password"
+            autocomplete="current-password"
+            (keydown.enter)="confirmRecoveryKeyGeneration()"
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button
+            class="btn-outline"
+            (click)="closeRecoveryPasswordModal()"
+            [disabled]="generatingRk"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn-primary"
+            (click)="confirmRecoveryKeyGeneration()"
+            [disabled]="generatingRk"
+          >
+            @if (generatingRk) {
+              <span class="spinner"></span> Generating...
+            } @else {
+              Generate recovery key
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

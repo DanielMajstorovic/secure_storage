@@ -5,6 +5,14 @@ const DB_VERSION = 1;
 const STORE_NAME = 'keys';
 const MASTER_KEY_ID = 'masterKey';
 const SEARCH_KEY_ID = 'searchKey';
+const AUTH_DATA_ID = 'authData';
+
+export interface StoredAuthData {
+  email: string;
+  encryptedMasterKey: string;
+  iv: string;
+  salt: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class KeyStoreService {
@@ -38,7 +46,7 @@ export class KeyStoreService {
       'raw',
       rawBytes as BufferSource,
       { name: 'AES-GCM' },
-      true,
+      false,
       ['encrypt', 'decrypt'],
     );
 
@@ -50,13 +58,6 @@ export class KeyStoreService {
       tx.oncomplete = () => resolve(cryptoKey);
       tx.onerror = () => reject(tx.error);
     });
-  }
-
-  async exportMasterKeyRaw(): Promise<Uint8Array | null> {
-    const key = await this.getMasterKey();
-    if (!key) return null;
-    const raw = await crypto.subtle.exportKey('raw', key);
-    return new Uint8Array(raw);
   }
 
   async getMasterKey(): Promise<CryptoKey | null> {
@@ -107,5 +108,29 @@ export class KeyStoreService {
         tx.onerror = () => reject(tx.error);
       });
     } catch {}
+  }
+
+  async storeAuthData(authData: StoredAuthData): Promise<void> {
+    const db = await this.openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(authData, AUTH_DATA_ID);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async getAuthData(): Promise<StoredAuthData | null> {
+    try {
+      const db = await this.openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const request = tx.objectStore(STORE_NAME).get(AUTH_DATA_ID);
+        request.onsuccess = () => resolve(request.result ?? null);
+        request.onerror = () => reject(request.error);
+      });
+    } catch {
+      return null;
+    }
   }
 }
